@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ project.name }} - Report</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #2563EB;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 32px;
+            color: #2563EB;
+            margin: 0;
+        }
+        .header p {
+            font-size: 18px;
+            color: #666;
+            margin: 5px 0;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        .section-title {
+            background: #2563EB;
+            color: white;
+            padding: 10px 15px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #555;
+        }
+        .info-value {
+            color: #222;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th {
+            background: #f3f4f6;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            border: 1px solid #ddd;
+        }
+        td {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+        }
+        .total-row {
+            background: #f9fafb;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .summary-box {
+            background: #f0f9ff;
+            border: 2px solid #2563EB;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .summary-box h2 {
+            margin: 0 0 10px 0;
+            color: #2563EB;
+        }
+        .profit {
+            color: #16A34A;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .loss {
+            color: #DC2626;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .signature {
+            margin-top: 60px;
+            border-top: 2px solid #333;
+            padding-top: 10px;
+            width: 300px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #ddd;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🏗️ PROJECT REPORT</h1>
+        <p>Construction Management System</p>
+        <p>Date: {{ project.created_at.strftime('%d %B %Y') }}</p>
+    </div>
+
+    <!-- Project Details -->
+    <div class="section">
+        <div class="section-title">📋 PROJECT DETAILS</div>
+        <div class="info-row">
+            <span class="info-label">Project Name:</span>
+            <span class="info-value">{{ project.name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Client Name:</span>
+            <span class="info-value">{{ project.client_name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Start Date:</span>
+            <span class="info-value">{{ project.start_date.strftime('%d %B %Y') }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Status:</span>
+            <span class="info-value">{{ project.status }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Engineer Name:</span>
+            <span class="info-value">{{ user.name }}</span>
+        </div>
+    </div>
+
+    <!-- Budget Summary -->
+    <div class="summary-box">
+        <h2>💰 BUDGET SUMMARY</h2>
+        <div class="info-row">
+            <span class="info-label">Total Budget:</span>
+            <span class="info-value">₹{{ "{:,.0f}".format(project.budget) }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Total Money Spent:</span>
+            <span class="info-value">₹{{ "{:,.0f}".format(project.get_total_spent()) }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Remaining Money:</span>
+            <span class="info-value">₹{{ "{:,.0f}".format(project.get_remaining_budget()) }}</span>
+        </div>
+        <hr style="margin: 15px 0;">
+        <div style="font-size: 24px; margin-top: 10px;">
+            {% if project.is_profit() %}
+                <span style="color: #16A34A;">🟢 YOU ARE IN PROFIT</span><br>
+                <span class="profit">₹{{ "{:,.0f}".format(project.get_profit_loss()) }}</span>
+            {% else %}
+                <span style="color: #DC2626;">🔴 YOU ARE IN LOSS</span><br>
+                <span class="loss">₹{{ "{:,.0f}".format(abs(project.get_profit_loss())) }}</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Material List -->
+    <div class="section">
+        <div class="section-title">📦 MATERIAL EXPENSES</div>
+        {% if project.materials %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Material Type</th>
+                    <th>Quantity</th>
+                    <th>Price per Unit</th>
+                    <th>Total Cost (₹)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for material in project.materials %}
+                <tr>
+                    <td>{{ material.material_type }}</td>
+                    <td>{{ material.quantity }} {{ material.unit }}</td>
+                    <td>₹{{ "{:,.0f}".format(material.price_per_unit) }}</td>
+                    <td>₹{{ "{:,.0f}".format(material.total_cost) }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="total-row">
+                    <td colspan="3">TOTAL MATERIAL COST</td>
+                    <td>₹{{ "{:,.0f}".format(project.get_total_material_cost()) }}</td>
+                </tr>
+            </tbody>
+        </table>
+        {% else %}
+        <p>No materials added</p>
+        {% endif %}
+    </div>
+
+    <!-- Labor List -->
+    <div class="section">
+        <div class="section-title">👷 LABOR EXPENSES</div>
+        {% if project.labors %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Labor Type</th>
+                    <th>Daily Wage</th>
+                    <th>Number of Days</th>
+                    <th>Total Cost (₹)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for labor in project.labors %}
+                <tr>
+                    <td>{{ labor.labor_type }}</td>
+                    <td>₹{{ "{:,.0f}".format(labor.daily_wage) }}</td>
+                    <td>{{ labor.number_of_days }} days</td>
+                    <td>₹{{ "{:,.0f}".format(labor.total_cost) }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="total-row">
+                    <td colspan="3">TOTAL LABOR COST</td>
+                    <td>₹{{ "{:,.0f}".format(project.get_total_labor_cost()) }}</td>
+                </tr>
+            </tbody>
+        </table>
+        {% else %}
+        <p>No labor costs added</p>
+        {% endif %}
+    </div>
+
+    <!-- Other Expenses -->
+    <div class="section">
+        <div class="section-title">💸 OTHER EXPENSES</div>
+        {% if project.expenses %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Expense Type</th>
+                    <th>Notes</th>
+                    <th>Amount (₹)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in project.expenses %}
+                <tr>
+                    <td>{{ expense.expense_type }}</td>
+                    <td>{{ expense.notes or '-' }}</td>
+                    <td>₹{{ "{:,.0f}".format(expense.amount) }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="total-row">
+                    <td colspan="2">TOTAL OTHER EXPENSES</td>
+                    <td>₹{{ "{:,.0f}".format(project.get_total_expense()) }}</td>
+                </tr>
+            </tbody>
+        </table>
+        {% else %}
+        <p>No other expenses added</p>
+        {% endif %}
+    </div>
+
+    <!-- Signature -->
+    <div class="signature">
+        <p style="margin-bottom: 40px;">Engineer Signature:</p>
+        <p style="margin: 0;">_____________________</p>
+        <p style="margin: 5px 0 0 0; font-weight: bold;">{{ user.name }}</p>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>This is a computer-generated report from Construction Management System</p>
+        <p>Generated on: {{ project.created_at.strftime('%d %B %Y at %I:%M %p') }}</p>
+    </div>
+</body>
+</html>

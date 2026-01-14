@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Construction Manager{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">🏠 Your Projects</h1>
+    <a href="{{ url_for('project.add_project') }}" class="bg-green-500 hover:bg-green-600 text-white font-bold text-xl px-8 py-4 rounded-xl shadow-lg transform transition hover:scale-105">
+        ➕ Add New Project
+    </a>
+</div>
+
+{% if projects %}
+    <!-- Projects Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for project in projects %}
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden transform transition hover:scale-105 hover:shadow-2xl">
+            <!-- Project Header -->
+            <div class="bg-gradient-to-r from-blue-500 to-blue-600 p-6 text-white">
+                <h2 class="text-2xl font-bold mb-2">🏗️ {{ project.name }}</h2>
+                <p class="text-lg opacity-90">👤 {{ project.client_name }}</p>
+            </div>
+
+            <!-- Project Details -->
+            <div class="p-6 space-y-4">
+                <!-- Budget -->
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600 text-lg font-bold">💰 Budget:</span>
+                    <span class="text-xl font-bold text-gray-800">₹{{ "{:,.0f}".format(project.budget) }}</span>
+                </div>
+
+                <!-- Total Spent -->
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600 text-lg font-bold">💸 Spent:</span>
+                    <span class="text-xl font-bold text-red-600">₹{{ "{:,.0f}".format(project.get_total_spent()) }}</span>
+                </div>
+
+                <!-- Profit/Loss -->
+                <div class="flex justify-between items-center p-4 rounded-lg {% if project.is_profit() %}bg-green-100{% else %}bg-red-100{% endif %}">
+                    <span class="text-lg font-bold">
+                        {% if project.is_profit() %}
+                            🟢 Profit:
+                        {% else %}
+                            🔴 Loss:
+                        {% endif %}
+                    </span>
+                    <span class="text-2xl font-bold {% if project.is_profit() %}text-green-600{% else %}text-red-600{% endif %}">
+                        ₹{{ "{:,.0f}".format(abs(project.get_profit_loss())) }}
+                    </span>
+                </div>
+
+                <!-- Status Badge -->
+                <div class="flex items-center justify-between">
+                    <span class="px-4 py-2 rounded-full font-bold text-lg
+                        {% if project.status == 'Ongoing' %}bg-blue-100 text-blue-800{% else %}bg-gray-200 text-gray-800{% endif %}">
+                        {% if project.status == 'Ongoing' %}⏳{% else %}✅{% endif %} {{ project.status }}
+                    </span>
+                </div>
+
+                <!-- Action Button -->
+                <a href="{{ url_for('project.view_project', project_id=project.id) }}" 
+                   class="block w-full bg-blue-600 hover:bg-blue-700 text-white text-center font-bold text-xl py-4 rounded-xl shadow-lg transform transition hover:scale-105">
+                    👁️ View Project
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <!-- No Projects -->
+    <div class="text-center py-20">
+        <div class="text-8xl mb-6">📋</div>
+        <h2 class="text-3xl font-bold text-gray-600 mb-4">No Projects Yet</h2>
+        <p class="text-xl text-gray-500 mb-8">Click "Add New Project" to start</p>
+        <a href="{{ url_for('project.add_project') }}" class="inline-block bg-green-500 hover:bg-green-600 text-white font-bold text-2xl px-12 py-5 rounded-xl shadow-lg transform transition hover:scale-105">
+            ➕ Add First Project
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
